@@ -1,0 +1,68 @@
+[
+  {
+    "runbook_id": "RB-DB-001",
+    "title": "Cloud SQL Connection Pool Exhaustion",
+    "service": "payments-api",
+    "severity_default": "SEV1",
+    "keywords": ["connection pool", "timeout", "503", "cloud sql", "payments-api", "database"],
+    "diagnostic_steps": [
+      "Check active connection count vs max_connections in Cloud Monitoring.",
+      "Inspect recent deployment diff for unclosed SQLAlchemy sessions or leaked transactions.",
+      "Verify Cloud SQL Proxy sidecar CPU and memory saturation."
+    ],
+    "safe_mitigation_steps": [
+      "Enable connection pool queueing timeout guard in read-only mode.",
+      "Open a SEV1 incident ticket and attach the Cloud Monitoring snapshot."
+    ],
+    "requires_human_approval": true
+  },
+  {
+    "runbook_id": "RB-GKE-002",
+    "title": "GKE Pod OOMKill CrashLoopBackOff",
+    "service": "checkout-web",
+    "severity_default": "SEV1",
+    "keywords": ["oomkill", "crashloopbackoff", "memory", "gke", "pod", "checkout-web"],
+    "diagnostic_steps": [
+      "Inspect kubectl describe pod events for exit code 137 (OOMKilled).",
+      "Compare heap allocation trend before and after the latest container revision.",
+      "Check for unbounded in-memory caching introduced in the latest release."
+    ],
+    "safe_mitigation_steps": [
+      "Capture heap dump metadata before scaling or rolling back.",
+      "Open a SEV1 incident ticket referencing the previous stable container digest."
+    ],
+    "requires_human_approval": true
+  },
+  {
+    "runbook_id": "RB-RUN-003",
+    "title": "Cloud Run 5xx Cold-Start & Latency Spike",
+    "service": "inventory-sync",
+    "severity_default": "SEV2",
+    "keywords": ["5xx", "latency", "p99", "cold start", "cloud run", "inventory-sync"],
+    "diagnostic_steps": [
+      "Verify min-instances setting and concurrency limits on the Cloud Run revision.",
+      "Check upstream Vertex AI or BigQuery quota throttling (HTTP 429) in Cloud Logging."
+    ],
+    "safe_mitigation_steps": [
+      "Document SLO breach duration and notify the owning service team via SEV2 ticket.",
+      "Prepare traffic-split rollback plan to previous stable revision for on-call approval."
+    ],
+    "requires_human_approval": false
+  },
+  {
+    "runbook_id": "RB-IAM-004",
+    "title": "Service Account IAM Permission Regression",
+    "service": "auth-gateway",
+    "severity_default": "SEV1",
+    "keywords": ["403", "permission denied", "iam", "secret manager", "auth-gateway", "token"],
+    "diagnostic_steps": [
+      "Query Cloud Audit Logs for PERMISSION_DENIED errors on the service account.",
+      "Compare current Terraform IAM bindings against the last known good state."
+    ],
+    "safe_mitigation_steps": [
+      "Do not grant broad roles like roles/editor; identify the exact missing least-privilege role.",
+      "Open a SEV1 ticket with the exact failing IAM permission string."
+    ],
+    "requires_human_approval": true
+  }
+]
